@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRPS AI · Trello & Asana Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0E1A;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #E8EDF5;
+    --muted: #8892A4;
+    --trello: #0052CC;
+    --trello-light: #4C9AFF;
+    --trello-glow: rgba(0,82,204,0.3);
+    --asana: #F06A6A;
+    --asana-light: #FF8F8F;
+    --asana-glow: rgba(240,106,106,0.3);
+    --accent: #00D4AA;
+    --accent-glow: rgba(0,212,170,0.25);
+    --gold: #FFD166;
+    --purple: #A78BFA;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 80px 24px;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb-blue { width: 500px; height: 500px; background: var(--trello-glow); top: -100px; left: -150px; opacity: 0.6; animation: drift1 8s ease-in-out infinite; }
+  .orb-red { width: 400px; height: 400px; background: var(--asana-glow); bottom: -50px; right: -100px; opacity: 0.6; animation: drift2 10s ease-in-out infinite; }
+  .orb-green { width: 300px; height: 300px; background: var(--accent-glow); top: 40%; left: 50%; transform: translate(-50%,-50%); animation: drift3 12s ease-in-out infinite; }
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,30px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,-40px)} }
+  @keyframes drift3 { 0%,100%{transform:translate(-50%,-50%)} 50%{transform:translate(-45%,-55%)} }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-badge::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .hero h1 span.blue { color: var(--trello-light); }
+  .hero h1 span.red { color: var(--asana-light); }
+  .hero h1 span.green { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 18px; font-weight: 300; color: var(--muted);
+    max-width: 580px; margin: 0 auto 48px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-tools {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .tool-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-weight: 500; font-size: 15px;
+    cursor: default;
+    transition: transform 0.2s;
+  }
+  .tool-chip:hover { transform: translateY(-3px); }
+  .chip-trello { background: rgba(0,82,204,0.2); border: 1px solid rgba(0,82,204,0.5); color: var(--trello-light); }
+  .chip-asana { background: rgba(240,106,106,0.2); border: 1px solid rgba(240,106,106,0.5); color: var(--asana-light); }
+  .chip-agile { background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.3); color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NAV ── */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sticky-nav::-webkit-scrollbar { display:none; }
+
+  .nav-item {
+    padding: 18px 20px;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .nav-item:hover { color: var(--text); }
+  .nav-item.trello-nav:hover { color: var(--trello-light); border-bottom-color: var(--trello-light); }
+  .nav-item.asana-nav:hover { color: var(--asana-light); border-bottom-color: var(--asana-light); }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  section { padding: 90px 0; position: relative; }
+
+  /* ── SECTION HEADERS ── */
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .section-label .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot-blue { background: var(--trello-light); }
+  .dot-red { background: var(--asana-light); }
+  .dot-green { background: var(--accent); }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-desc { font-size: 16px; color: var(--muted); max-width: 640px; margin-bottom: 52px; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+    margin: 0;
+  }
+
+  /* ── OVERVIEW CARDS ── */
+  .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .overview-card:hover { transform: translateY(-4px); }
+  .overview-card.trello-card { border-top: 3px solid var(--trello); }
+  .overview-card.trello-card:hover { border-color: var(--trello); }
+  .overview-card.asana-card { border-top: 3px solid var(--asana); }
+  .overview-card.asana-card:hover { border-color: var(--asana); }
+
+  .card-glow {
+    position: absolute; width: 200px; height: 200px; border-radius: 50%;
+    filter: blur(60px); top: -60px; right: -60px; pointer-events: none;
+  }
+  .glow-blue { background: var(--trello-glow); }
+  .glow-red { background: var(--asana-glow); }
+
+  .card-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .card-logo.blue { color: var(--trello-light); }
+  .card-logo.red { color: var(--asana-light); }
+
+  .card-role { font-size: 13px; color: var(--accent); font-weight: 500; margin-bottom: 12px; letter-spacing: 0.04em; }
+  .card-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  .card-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 100px;
+    letter-spacing: 0.04em;
+  }
+  .tag-blue { background: rgba(0,82,204,0.2); color: var(--trello-light); border: 1px solid rgba(0,82,204,0.3); }
+  .tag-red { background: rgba(240,106,106,0.2); color: var(--asana-light); border: 1px solid rgba(240,106,106,0.3); }
+
+  /* ── STEP SECTIONS ── */
+  .step-group { margin-bottom: 64px; }
+
+  .step-group-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-number {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+    flex-shrink: 0;
+  }
+  .step-number.blue { background: rgba(0,82,204,0.25); color: var(--trello-light); border: 1px solid rgba(0,82,204,0.4); }
+  .step-number.red { background: rgba(240,106,106,0.2); color: var(--asana-light); border: 1px solid rgba(240,106,106,0.4); }
+  .step-number.green { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+
+  .step-group-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+  .step-group-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+  /* ── INSTRUCTION STEPS ── */
+  .steps-list { display: flex; flex-direction: column; gap: 20px; }
+
+  .step-item {
+    display: flex; gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    position: relative;
+    transition: border-color 0.25s;
+  }
+  .step-item:hover { border-color: var(--border-bright); }
+
+  .step-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-icon.blue { background: rgba(0,82,204,0.2); }
+  .step-icon.red { background: rgba(240,106,106,0.15); }
+  .step-icon.green { background: rgba(0,212,170,0.1); }
+
+  .step-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .step-content p { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 8px; }
+  .step-content p:last-child { margin-bottom: 0; }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: #0D1117;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .code-block .comment { color: #6A737D; }
+  .code-block .key { color: var(--trello-light); }
+  .code-block .key-red { color: var(--asana-light); }
+  .code-block .val { color: var(--accent); }
+  .code-block .str { color: var(--gold); }
+  .code-block .num { color: #79C0FF; }
+
+  /* ── KANBAN VISUAL ── */
+  .kanban-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+
+  .kanban-header { font-size: 12px; color: var(--muted); margin-bottom: 16px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+
+  .kanban-board { display: flex; gap: 14px; min-width: 700px; }
+
+  .kanban-col {
+    flex: 1;
+    min-width: 140px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    padding: 14px 12px;
+    border: 1px solid var(--border);
+  }
+
+  .col-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .col-title .wip { font-size: 10px; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--muted); font-weight: 500; }
+  .col-backlog { color: var(--muted); }
+  .col-ready { color: var(--gold); }
+  .col-progress { color: var(--trello-light); }
+  .col-review { color: var(--purple); }
+  .col-done { color: var(--accent); }
+
+  .kanban-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    font-size: 12px; line-height: 1.5;
+    cursor: default;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kanban-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .kanban-card:last-child { margin-bottom: 0; }
+
+  .card-id { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); margin-bottom: 4px; }
+  .card-title { font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  .card-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .card-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+  .badge-critical { background: rgba(240,106,106,0.2); color: var(--asana-light); }
+  .badge-high { background: rgba(255,209,102,0.15); color: var(--gold); }
+  .badge-medium { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .badge-pts { background: rgba(255,255,255,0.07); color: var(--muted); }
+
+  /* ── ASANA TASK VISUAL ── */
+  .asana-task {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--asana);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 20px 0;
+  }
+
+  .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .task-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .task-priority { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 100px; background: rgba(240,106,106,0.2); color: var(--asana-light); border: 1px solid rgba(240,106,106,0.4); white-space: nowrap; }
+
+  .task-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .task-field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; display: block; margin-bottom: 3px; }
+  .task-field span { font-size: 13px; color: var(--text); }
+
+  .task-story { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .task-story label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; display: block; margin-bottom: 6px; }
+  .task-story p { font-size: 13px; color: var(--muted); line-height: 1.7; font-style: italic; }
+
+  .task-ac { margin-top: 14px; }
+  .task-ac label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; display: block; margin-bottom: 8px; }
+  .ac-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 7px; font-size: 13px; color: var(--muted); }
+  .ac-check { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border-bright); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; }
+  .ac-done { background: rgba(0,212,170,0.2); border-color: var(--accent); color: var(--accent); }
+
+  /* ── TIP BOXES ── */
+  .tip-box {
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    margin: 20px 0;
+    display: flex; gap: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .tip-box .tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .tip-box.tip-blue { background: rgba(0,82,204,0.12); border: 1px solid rgba(0,82,204,0.3); color: #93C5FD; }
+  .tip-box.tip-green { background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.25); color: #6EE7D2; }
+  .tip-box.tip-gold { background: rgba(255,209,102,0.08); border: 1px solid rgba(255,209,102,0.25); color: #FDE68A; }
+  .tip-box.tip-red { background: rgba(240,106,106,0.1); border: 1px solid rgba(240,106,106,0.25); color: #FCA5A5; }
+
+  /* ── INTEGRATION FLOW ── */
+  .flow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin: 28px 0;
+    overflow-x: auto;
+  }
+
+  .flow-row { display: flex; align-items: center; gap: 0; min-width: 640px; }
+
+  .flow-node {
+    flex: 1;
+    padding: 16px 14px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px; font-weight: 500;
+  }
+  .flow-node .node-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .flow-node .node-sub { font-size: 11px; color: var(--muted); }
+
+  .node-asana { background: rgba(240,106,106,0.15); border: 1px solid rgba(240,106,106,0.35); }
+  .node-trello { background: rgba(0,82,204,0.2); border: 1px solid rgba(0,82,204,0.4); }
+  .node-sync { background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.3); }
+  .node-team { background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+
+  .flow-arrow {
+    font-size: 20px; color: var(--muted); padding: 0 10px; flex-shrink: 0;
+  }
+
+  /* ── POWERUP GRID ── */
+  .powerup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
+  .powerup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .powerup-card:hover { border-color: var(--trello); transform: translateY(-3px); }
+  .powerup-icon { font-size: 26px; margin-bottom: 10px; }
+  .powerup-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .powerup-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── AUTOMATION TABLE ── */
+  .auto-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  .auto-table th {
+    text-align: left; padding: 12px 16px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .auto-table td {
+    padding: 14px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+  .auto-table tr:last-child td { border-bottom: none; }
+  .auto-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .auto-table .trigger { color: var(--gold); font-family: 'DM Mono', monospace; font-size: 12px; }
+  .auto-table .action { color: var(--text); }
+  .auto-table .notify { color: var(--muted); font-size: 12px; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+  }
+  .check-icon {
+    width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; margin-top: 1px;
+  }
+  .check-blue { background: rgba(0,82,204,0.25); color: var(--trello-light); }
+  .check-red { background: rgba(240,106,106,0.2); color: var(--asana-light); }
+  .check-green { background: rgba(0,212,170,0.15); color: var(--accent); }
+
+  /* ── SPRINT TIMELINE ── */
+  .sprint-timeline { position: relative; padding-left: 36px; }
+  .sprint-timeline::before {
+    content: '';
+    position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--trello), var(--asana), var(--accent));
+    border-radius: 2px;
+  }
+
+  .sprint-item { position: relative; margin-bottom: 28px; }
+  .sprint-item::before {
+    content: '';
+    position: absolute; left: -30px; top: 14px;
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+  .sprint-item.s-blue::before { background: var(--trello-light); }
+  .sprint-item.s-red::before { background: var(--asana-light); }
+  .sprint-item.s-green::before { background: var(--accent); }
+
+  .sprint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    transition: border-color 0.25s;
+  }
+  .sprint-card:hover { border-color: var(--border-bright); }
+  .sprint-card h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .sprint-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .sprint-meta { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .sprint-tag { font-size: 11px; padding: 3px 10px; border-radius: 100px; font-weight: 600; }
+  .st-trello { background: rgba(0,82,204,0.2); color: var(--trello-light); }
+  .st-asana { background: rgba(240,106,106,0.2); color: var(--asana-light); }
+  .st-both { background: rgba(0,212,170,0.15); color: var(--accent); }
+
+  /* ── BEST PRACTICES ── */
+  .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 32px; }
+  .bp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    transition: transform 0.25s;
+  }
+  .bp-card:hover { transform: translateY(-3px); }
+  .bp-emoji { font-size: 28px; margin-bottom: 12px; }
+  .bp-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .bp-text { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 48px 0;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .footer-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .footer-link { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-link:hover { color: var(--text); }
+  .footer-foot { font-size: 12px; color: #4A5568; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .overview-grid, .powerup-grid, .bp-grid, .task-fields { grid-template-columns: 1fr; }
+    .sticky-nav { padding: 0 16px; }
+    section { padding: 60px 0; }
+  }
+
+  /* ── PROGRESS INDICATOR ── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--trello-light), var(--accent), var(--asana-light));
+    z-index: 9999; width: 0%; transition: width 0.1s;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-orb orb-blue"></div>
+  <div class="hero-orb orb-red"></div>
+  <div class="hero-orb orb-green"></div>
+
+  <div class="hero-badge">📋 Full Project Tutorial · HRPS AI System</div>
+
+  <h1>
+    <span class="blue">Trello</span> &amp; <span class="red">Asana</span><br>
+    for <span class="green">AI Health</span><br>Risk Prediction
+  </h1>
+
+  <p class="hero-sub">
+    A step-by-step guide to managing the Health Risk Prediction System project using Agile Scrum + Kanban workflows across Trello and Asana.
+  </p>
+
+  <div class="hero-tools">
+    <span class="tool-chip chip-trello">🔵 Trello — Team Kanban</span>
+    <span class="tool-chip chip-asana">🔴 Asana — Strategic Backlog</span>
+    <span class="tool-chip chip-agile">✦ Scrum + Kanban Hybrid</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="sticky-nav">
+  <a class="nav-item" href="#overview">Overview</a>
+  <a class="nav-item trello-nav" href="#trello-setup">Trello Setup</a>
+  <a class="nav-item trello-nav" href="#trello-boards">Trello Boards</a>
+  <a class="nav-item trello-nav" href="#trello-cards">Trello Cards</a>
+  <a class="nav-item trello-nav" href="#trello-powerups">Power-Ups</a>
+  <a class="nav-item asana-nav" href="#asana-setup">Asana Setup</a>
+  <a class="nav-item asana-nav" href="#asana-backlog">Asana Backlog</a>
+  <a class="nav-item asana-nav" href="#asana-tasks">Asana Tasks</a>
+  <a class="nav-item asana-nav" href="#asana-automations">Automations</a>
+  <a class="nav-item" href="#integration">Integration</a>
+  <a class="nav-item" href="#sprint-workflow">Sprint Workflow</a>
+  <a class="nav-item" href="#best-practices">Best Practices</a>
+</nav>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-green"></span> Getting Started</div>
+    <h2 class="section-title">Two Tools, One System</h2>
+    <p class="section-desc">Trello and Asana serve complementary roles in the HRPS project. Understanding when to use each is the foundation of effective Agile management.</p>
+
+    <div class="overview-grid reveal">
+      <div class="overview-card trello-card">
+        <div class="card-glow glow-blue"></div>
+        <div class="card-logo blue">Trello</div>
+        <div class="card-role">→ Day-to-Day Team Execution</div>
+        <div class="card-desc">Trello provides a visual Kanban board for the development team's daily workflow. Cards move through columns as work progresses, giving the entire team a shared real-time picture of what's in progress, blocked, or done.</div>
+        <div class="card-tags">
+          <span class="tag tag-blue">Kanban Flow</span>
+          <span class="tag tag-blue">Dev Team</span>
+          <span class="tag tag-blue">Daily Standups</span>
+          <span class="tag tag-blue">Bug Tracking</span>
+        </div>
+      </div>
+      <div class="overview-card asana-card">
+        <div class="card-glow glow-red"></div>
+        <div class="card-logo red">Asana</div>
+        <div class="card-role">→ Strategic Project Governance</div>
+        <div class="card-desc">Asana houses the full Product Backlog, Epics, Sprint Goals, cross-functional dependencies, OKRs, and stakeholder reporting. The Product Owner and Scrum Master manage strategic planning and executive communication here.</div>
+        <div class="card-tags">
+          <span class="tag tag-red">Product Backlog</span>
+          <span class="tag tag-red">Epics & Goals</span>
+          <span class="tag tag-red">Stakeholders</span>
+          <span class="tag tag-red">Reporting</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box tip-green reveal">
+      <span class="tip-icon">💡</span>
+      <div><strong>Key Principle:</strong> Asana is your <em>strategic brain</em> — it holds the "what and why." Trello is your <em>operational engine</em> — it tracks the "how and when." Tasks are synchronized between both tools via the Trello–Asana Power-Up integration.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TRELLO SETUP -->
+<section id="trello-setup">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-blue"></span> Trello Tutorial · Part 1</div>
+    <h2 class="section-title">Setting Up Trello</h2>
+    <p class="section-desc">Follow these steps to configure your Trello workspace for the HRPS AI project from scratch.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number blue">1</div>
+        <div>
+          <div class="step-group-title">Create Your Trello Workspace</div>
+          <div class="step-group-sub">Organize all HRPS boards under one workspace for unified access control</div>
+        </div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-icon blue">🏢</div>
+          <div class="step-content">
+            <h4>Create a Workspace named "HRPS AI System"</h4>
+            <p>Go to <strong>trello.com → Create Workspace</strong>. Name it <code>HRPS AI System</code> and set visibility to <strong>Private</strong>. Add all team members by email — assign Team Sigma and Team Delta as <em>Members</em>, and the Scrum Master as <em>Admin</em>.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🔐</div>
+          <div class="step-content">
+            <h4>Configure Workspace Permissions</h4>
+            <p>Navigate to <strong>Workspace Settings → Permissions</strong>. Set board creation to <em>Admins only</em>, disable public board sharing (HIPAA requirement), and enable <strong>Two-Factor Authentication</strong> for all members in the security settings.</p>
+            <div class="tip-box tip-red" style="margin-top:10px">
+              <span class="tip-icon">🔒</span>
+              <div><strong>HIPAA Alert:</strong> Enable Trello Enterprise or Business Class to access audit logs, enhanced admin controls, and data residency options required for healthcare data compliance.</div>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🏷️</div>
+          <div class="step-content">
+            <h4>Define Workspace-Level Labels</h4>
+            <p>Go to a board → <strong>Labels → Edit Labels</strong>. Create a consistent label set to be used across all boards. Apply these colors and names:</p>
+            <div class="code-block">
+<span class="comment"># Trello Label Configuration — HRPS Project</span>
+<span class="key">RED</span>     → <span class="str">"CRITICAL"</span>
+<span class="key">ORANGE</span>  → <span class="str">"HIGH PRIORITY"</span>
+<span class="key">YELLOW</span>  → <span class="str">"MEDIUM PRIORITY"</span>
+<span class="key">GREEN</span>   → <span class="str">"DONE / VALIDATED"</span>
+<span class="key">BLUE</span>    → <span class="str">"IN SPRINT"</span>
+<span class="key">PURPLE</span>  → <span class="str">"BLOCKED"</span>
+<span class="key">PINK</span>    → <span class="str">"CLINICAL REVIEW NEEDED"</span>
+<span class="key">SKY</span>     → <span class="str">"COMPLIANCE TASK"</span>
+<span class="key">LIME</span>    → <span class="str">"BUG / DEFECT"</span>
+<span class="key">BLACK</span>   → <span class="str">"EPIC DEPENDENCY"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TRELLO BOARDS -->
+<section id="trello-boards">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-blue"></span> Trello Tutorial · Part 2</div>
+    <h2 class="section-title">Creating & Configuring Boards</h2>
+    <p class="section-desc">The HRPS project uses 3 dedicated Trello boards — one per major development track — plus a shared Kanban operational board.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number blue">2</div>
+        <div>
+          <div class="step-group-title">Create the 4 Project Boards</div>
+          <div class="step-group-sub">From your workspace, click "+ Create Board" for each</div>
+        </div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-icon blue">🧠</div>
+          <div class="step-content">
+            <h4>Board 1: ML Development — "HRPS · AI Models"</h4>
+            <p>Background color: <strong>Blue</strong>. Assigned team: Team Sigma (ML Engineers). This board tracks all model development tasks — feature engineering, XGBoost, LSTM, SHAP, and MLOps pipeline work.</p>
+            <p>Create these <strong>6 lists</strong> in order:</p>
+            <div class="code-block">
+<span class="num">1.</span> <span class="str">📥 Backlog</span>             <span class="comment">← Unplanned items</span>
+<span class="num">2.</span> <span class="str">🎯 Sprint Ready</span>        <span class="comment">← Groomed, estimated, ready to pull</span>
+<span class="num">3.</span> <span class="str">⚙️ In Progress</span>         <span class="comment">← WIP Limit: 3 cards max</span>
+<span class="num">4.</span> <span class="str">👁️ Code Review</span>         <span class="comment">← Awaiting peer review (WIP: 2)</span>
+<span class="num">5.</span> <span class="str">🏥 Clinical QA</span>         <span class="comment">← Clinical informaticist validation</span>
+<span class="num">6.</span> <span class="str">✅ Done</span>                <span class="comment">← Completed & DoD verified</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🔌</div>
+          <div class="step-content">
+            <h4>Board 2: Data Engineering — "HRPS · Data Pipelines"</h4>
+            <p>Background: <strong>Dark Navy</strong>. Team: Team Delta. Tracks EHR integration, FHIR connectors, data lake setup, ETL pipelines, and data quality work. Use identical 6-list structure.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🎨</div>
+          <div class="step-content">
+            <h4>Board 3: Product & UX — "HRPS · Dashboard"</h4>
+            <p>Background: <strong>Teal</strong>. Team: Design Squad + Frontend. Tracks clinical dashboard, patient portal, alert system, and mobile UI development.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🚦</div>
+          <div class="step-content">
+            <h4>Board 4: Operations Kanban — "HRPS · Operations"</h4>
+            <p>Background: <strong>Orange</strong>. Team: All. This is your continuous-flow Kanban board for bugs, compliance tasks, infrastructure requests, and anything that can't wait for a sprint. Add a <strong>WIP Limit column</strong> for In Progress (max 5).</p>
+            <div class="kanban-visual">
+              <div class="kanban-header">📋 HRPS Operations Kanban Board — Live View</div>
+              <div class="kanban-board">
+                <div class="kanban-col">
+                  <div class="col-title col-backlog">BACKLOG <span class="wip">∞</span></div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-014</div>
+                    <div class="card-title">Scale GPU cluster for LSTM training</div>
+                    <div class="card-meta"><span class="card-badge badge-high">HIGH</span><span class="card-badge badge-pts">8pts</span></div>
+                  </div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-015</div>
+                    <div class="card-title">Update privacy policy for GDPR v2</div>
+                    <div class="card-meta"><span class="card-badge badge-medium">MED</span></div>
+                  </div>
+                </div>
+                <div class="kanban-col">
+                  <div class="col-title col-ready">READY <span class="wip">WIP:4</span></div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-011</div>
+                    <div class="card-title">Fix FHIR API timeout (#47)</div>
+                    <div class="card-meta"><span class="card-badge badge-critical">CRITICAL</span></div>
+                  </div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-012</div>
+                    <div class="card-title">Dashboard load speed optimization</div>
+                    <div class="card-meta"><span class="card-badge badge-high">HIGH</span><span class="card-badge badge-pts">5pts</span></div>
+                  </div>
+                </div>
+                <div class="kanban-col">
+                  <div class="col-title col-progress">IN PROGRESS <span class="wip">WIP:3</span></div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-008</div>
+                    <div class="card-title">EHR sync error — null patient IDs</div>
+                    <div class="card-meta"><span class="card-badge badge-critical">CRITICAL</span></div>
+                  </div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-009</div>
+                    <div class="card-title">Model retraining CI pipeline</div>
+                    <div class="card-meta"><span class="card-badge badge-high">HIGH</span></div>
+                  </div>
+                </div>
+                <div class="kanban-col">
+                  <div class="col-title col-review">REVIEW <span class="wip">WIP:2</span></div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-006</div>
+                    <div class="card-title">Compliance audit log update</div>
+                    <div class="card-meta"><span class="card-badge badge-medium">MED</span></div>
+                  </div>
+                </div>
+                <div class="kanban-col">
+                  <div class="col-title col-done">DONE ✓</div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-003</div>
+                    <div class="card-title">API rate limiter deployed</div>
+                    <div class="card-meta"><span class="card-badge badge-pts">Done ✅</span></div>
+                  </div>
+                  <div class="kanban-card">
+                    <div class="card-id">OPS-004</div>
+                    <div class="card-title">Patient consent flow v1</div>
+                    <div class="card-meta"><span class="card-badge badge-pts">Done ✅</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TRELLO CARDS -->
+<section id="trello-cards">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-blue"></span> Trello Tutorial · Part 3</div>
+    <h2 class="section-title">Creating & Managing Cards</h2>
+    <p class="section-desc">Every user story, bug, or task becomes a Trello card. Here's how to structure cards for maximum clarity and traceability in the HRPS project.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number blue">3</div>
+        <div>
+          <div class="step-group-title">Card Creation Standards</div>
+          <div class="step-group-sub">Every card must follow this format to maintain consistency across teams</div>
+        </div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-icon blue">📝</div>
+          <div class="step-content">
+            <h4>Card Naming Convention</h4>
+            <p>Use this naming format for every Trello card in the HRPS project:</p>
+            <div class="code-block">
+<span class="comment"># Format: [EPIC-CODE] [US-ID] Short Action Description</span>
+
+<span class="comment"># Examples:</span>
+<span class="key">[ML]</span> <span class="val">US-007</span> <span class="str">Train XGBoost Readmission Classifier</span>
+<span class="key">[DATA]</span> <span class="val">US-001</span> <span class="str">Implement FHIR R4 API Connection</span>
+<span class="key">[UX]</span> <span class="val">US-011</span> <span class="str">Build Real-Time Risk Score Dashboard</span>
+<span class="key">[OPS]</span> <span class="val">BUG-047</span> <span class="str">Fix FHIR API Timeout on Large Payloads</span>
+<span class="key">[SEC]</span> <span class="val">COMP-003</span> <span class="str">HIPAA Audit Log Module Implementation</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">📋</div>
+          <div class="step-content">
+            <h4>Card Description Template</h4>
+            <p>Click on a card → <strong>Description</strong> → add the following Markdown structure. This becomes your source of truth for each task:</p>
+            <div class="code-block">
+<span class="comment">## 📖 User Story</span>
+<span class="str">As an [ML engineer], I want to [train an XGBoost classifier]
+so that [readmission predictions achieve AUC >= 0.88].</span>
+
+<span class="comment">## ✅ Acceptance Criteria</span>
+<span class="str">- [ ] Trained on >= 50,000 patient records
+- [ ] 5-fold cross-validation implemented
+- [ ] AUC >= 0.88 on held-out test set
+- [ ] SHAP values computed for top 20 features
+- [ ] Bias audit across demographic groups passed
+- [ ] Documented in MLflow experiment tracker</span>
+
+<span class="comment">## 🔗 Dependencies</span>
+<span class="str">- US-006 (Feature Engineering) must be in DONE
+- Data Lake (US-005) must be operational</span>
+
+<span class="comment">## 📎 Resources</span>
+<span class="str">- Asana Task: [link]
+- GitHub PR: [link]
+- Data schema: [confluence link]</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🏷️</div>
+          <div class="step-content">
+            <h4>Card Custom Fields (via Power-Up)</h4>
+            <p>Enable <strong>Custom Fields</strong> Power-Up and add these fields to every card on the ML Development board:</p>
+            <div class="code-block">
+<span class="key">Story Points</span>    <span class="comment">→ Number field (1,2,3,5,8,13,21,34)</span>
+<span class="key">Sprint Number</span>   <span class="comment">→ Dropdown (Sprint 1 – Sprint 10)</span>
+<span class="key">Risk Level</span>      <span class="comment">→ Dropdown (LOW / MEDIUM / HIGH / CRITICAL)</span>
+<span class="key">Epic</span>            <span class="comment">→ Dropdown (Epic 1 Data / Epic 2 ML / Epic 3 UX)</span>
+<span class="key">Assignee Type</span>  <span class="comment">→ Dropdown (ML / Data / UX / Security / Clinical)</span>
+<span class="key">Asana Link</span>     <span class="comment">→ URL field linking to source task</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">👤</div>
+          <div class="step-content">
+            <h4>Assign Members, Due Dates & Checklists</h4>
+            <p>On each card: <strong>1)</strong> Click <em>Members</em> to assign the developer. <strong>2)</strong> Set a <em>Due Date</em> matching the sprint end. <strong>3)</strong> Add a <em>Checklist</em> called "Definition of Done" with all DoD items as checkboxes that must be checked before moving to Done.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon blue">🔄</div>
+          <div class="step-content">
+            <h4>Moving Cards Through the Board</h4>
+            <p>Cards are drag-and-dropped between columns during the daily standup. Rules for card movement:</p>
+            <ul class="checklist">
+              <li><span class="check-icon check-blue">→</span><strong>Backlog → Sprint Ready:</strong> Only the Scrum Master can pull cards during Sprint Planning after PO approval and estimation.</li>
+              <li><span class="check-icon check-blue">→</span><strong>Sprint Ready → In Progress:</strong> Developer self-selects from top of Sprint Ready column.</li>
+              <li><span class="check-icon check-blue">→</span><strong>In Progress → Code Review:</strong> Automatically triggered via GitHub integration when a PR is opened.</li>
+              <li><span class="check-icon check-blue">→</span><strong>Code Review → Clinical QA:</strong> After 2 approvals on the PR.</li>
+              <li><span class="check-icon check-blue">→</span><strong>Clinical QA → Done:</strong> After clinical informaticist sign-off and all DoD checklist items are checked.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TRELLO POWERUPS -->
+<section id="trello-powerups">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-blue"></span> Trello Tutorial · Part 4</div>
+    <h2 class="section-title">Essential Power-Ups</h2>
+    <p class="section-desc">Power-Ups extend Trello with integrations and automation. These 6 are required for the HRPS project workflow.</p>
+
+    <div class="powerup-grid reveal">
+      <div class="powerup-card">
+        <div class="powerup-icon">📅</div>
+        <div class="powerup-name">Calendar View</div>
+        <div class="powerup-desc">Displays all card due dates on a monthly/weekly calendar. Install → Enable on all boards → Link sprint end dates to card due dates. Essential for sprint deadline visibility.</div>
+      </div>
+      <div class="powerup-card">
+        <div class="powerup-icon">🐙</div>
+        <div class="powerup-name">GitHub Integration</div>
+        <div class="powerup-desc">Links GitHub PRs and commits directly to Trello cards. Setup: Install → Connect GitHub org → Attach repo. Cards auto-update when PRs are opened, reviewed, or merged.</div>
+      </div>
+      <div class="powerup-card">
+        <div class="powerup-icon">⚡</div>
+        <div class="powerup-name">Custom Fields</div>
+        <div class="powerup-desc">Adds Story Points, Sprint Number, Risk Level, and Epic fields to cards. Install → Configure fields per board → These appear on card fronts for at-a-glance info.</div>
+      </div>
+      <div class="powerup-card">
+        <div class="powerup-icon">⏳</div>
+        <div class="powerup-name">Card Aging</div>
+        <div class="powerup-desc">Cards visually fade after 5 days of inactivity — a built-in signal that something is stalled. Install → Set threshold to 5 days. Faded cards are flagged in daily standup.</div>
+      </div>
+      <div class="powerup-card">
+        <div class="powerup-icon">📊</div>
+        <div class="powerup-name">Burndown for Trello</div>
+        <div class="powerup-desc">Auto-generates sprint velocity and burndown charts from card movements. Install → Map Story Points custom field → Charts update in real-time as cards move to Done.</div>
+      </div>
+      <div class="powerup-card">
+        <div class="powerup-icon">🔗</div>
+        <div class="powerup-name">Asana Power-Up</div>
+        <div class="powerup-desc">Enables two-way sync between Trello cards and Asana tasks. Setup: Install → Authenticate with Asana → Map Trello lists to Asana project sections. Status syncs automatically.</div>
+      </div>
+    </div>
+
+    <div class="tip-box tip-gold reveal">
+      <span class="tip-icon">⭐</span>
+      <div><strong>Power-Up Installation:</strong> Go to any board → click <em>"Show menu"</em> on the right → <em>"Power-Ups"</em> → Search by name → Click <em>"Add."</em> Each Power-Up requires individual configuration. Only Workspace Admins can install Power-Ups if workspace restrictions are enabled.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ASANA SETUP -->
+<section id="asana-setup">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-red"></span> Asana Tutorial · Part 1</div>
+    <h2 class="section-title">Setting Up Asana</h2>
+    <p class="section-desc">Asana is configured as the strategic command center. Follow these steps to build the complete HRPS project structure.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number red">4</div>
+        <div>
+          <div class="step-group-title">Create the Asana Portfolio</div>
+          <div class="step-group-sub">Portfolios give executives and POs a cross-project health overview</div>
+        </div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-icon red">🏗️</div>
+          <div class="step-content">
+            <h4>Create the "AI Health Platform" Portfolio</h4>
+            <p>In Asana → <strong>Left sidebar → Portfolios → New Portfolio</strong>. Name it <em>"AI Health Platform"</em>. Add the following 5 projects to this portfolio — they will be created in the next step. The portfolio provides a summary view of all project health, timelines, and status updates in one place for the CIO and Product Owner.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">📁</div>
+          <div class="step-content">
+            <h4>Create 5 Asana Projects</h4>
+            <p>Click <strong>New Project</strong> for each. Use the <em>Scrum Board</em> template where available:</p>
+            <div class="code-block">
+<span class="key-red">Project 1:</span> <span class="str">HRPS — Data Engineering</span>
+  <span class="comment">Owner: Data Engineering Lead | Team: Team Delta</span>
+  <span class="comment">Sections: Backlog | Sprint Active | In Review | Done</span>
+
+<span class="key-red">Project 2:</span> <span class="str">HRPS — ML Development</span>
+  <span class="comment">Owner: ML Lead | Team: Team Sigma</span>
+  <span class="comment">Sections: Backlog | Sprint Active | In Review | Done</span>
+
+<span class="key-red">Project 3:</span> <span class="str">HRPS — Product & UX</span>
+  <span class="comment">Owner: UX Lead | Team: Design Squad</span>
+  <span class="comment">Sections: Research | Wireframes | Development | Done</span>
+
+<span class="key-red">Project 4:</span> <span class="str">HRPS — Compliance & Security</span>
+  <span class="comment">Owner: IT Security Officer</span>
+  <span class="comment">Sections: Audit Checklist | In Review | Approved | Rejected</span>
+
+<span class="key-red">Project 5:</span> <span class="str">HRPS — Clinical Validation</span>
+  <span class="comment">Owner: Clinical Informaticist</span>
+  <span class="comment">Sections: Pending Review | Under Review | Validated | Needs Revision</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">👥</div>
+          <div class="step-content">
+            <h4>Add Members & Set Roles</h4>
+            <p>In each project → <strong>Share</strong> → Invite team members. Role mapping:</p>
+            <ul class="checklist">
+              <li><span class="check-icon check-red">👑</span><strong>Portfolio Admin:</strong> Product Owner (Dr. Sarah Mensah) — can see all projects and set priorities</li>
+              <li><span class="check-icon check-red">🔧</span><strong>Project Editors:</strong> Scrum Master + project team leads — can create/edit tasks and sections</li>
+              <li><span class="check-icon check-red">👁️</span><strong>Project Commenters:</strong> Executive stakeholders (CIO, CFO) — view-only access with comment rights</li>
+              <li><span class="check-icon check-red">📋</span><strong>Task Assignees:</strong> Individual developers — can update only their own tasks</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ASANA BACKLOG -->
+<section id="asana-backlog">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-red"></span> Asana Tutorial · Part 2</div>
+    <h2 class="section-title">Managing the Product Backlog</h2>
+    <p class="section-desc">The Asana backlog is the single source of truth for all HRPS work items. Here's how to build and maintain it effectively.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number red">5</div>
+        <div>
+          <div class="step-group-title">Build the Backlog Structure</div>
+          <div class="step-group-sub">Organize work items into Epics, then Stories, then Tasks</div>
+        </div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-icon red">🗂️</div>
+          <div class="step-content">
+            <h4>Create Epics Using Asana Goals</h4>
+            <p>Go to <strong>My Goals</strong> or use the <em>Milestones</em> feature in your project. Create one milestone per Epic. Each Epic should have a clear outcome metric:</p>
+            <div class="code-block">
+<span class="key-red">Epic 1:</span> <span class="str">Data Ingestion & Integration</span>
+  <span class="val">Goal:</span> <span class="str">All EHR + wearable data flowing in real-time by Sprint 2</span>
+  <span class="val">Metric:</span> <span class="str">100% of patient records ingested with < 1% error rate</span>
+
+<span class="key-red">Epic 2:</span> <span class="str">AI/ML Model Development</span>
+  <span class="val">Goal:</span> <span class="str">Ensemble model AUC >= 0.88, sensitivity >= 0.82 by Sprint 6</span>
+  <span class="val">Metric:</span> <span class="str">Clinical validation passed by 2 informaticists</span>
+
+<span class="key-red">Epic 3:</span> <span class="str">Clinical Dashboard & UX</span>
+  <span class="val">Goal:</span> <span class="str">Dashboard load time < 2s, alert latency < 30s by Sprint 8</span>
+  <span class="val">Metric:</span> <span class="str">80%+ clinician satisfaction in UAT</span>
+
+<span class="key-red">Epic 4:</span> <span class="str">Compliance & Go-Live</span>
+  <span class="val">Goal:</span> <span class="str">HIPAA audit passed, FDA pre-submission filed by Sprint 10</span>
+  <span class="val">Metric:</span> <span class="str">Zero critical compliance findings</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">📌</div>
+          <div class="step-content">
+            <h4>Prioritize the Backlog with Priority Fields</h4>
+            <p>In your project → <strong>Customize → Add Field → Priority</strong>. Assign one of four priority levels to every backlog item. The Product Owner reviews and updates priorities weekly during <em>Backlog Refinement</em>:</p>
+            <div class="code-block">
+<span class="key-red">🔴 CRITICAL</span>  <span class="comment">→ Blocking other work; must be in current sprint</span>
+<span class="key-red">🟠 HIGH</span>       <span class="comment">→ Next sprint unless dependencies block</span>
+<span class="key-red">🟡 MEDIUM</span>     <span class="comment">→ Planned for next 3 sprints</span>
+<span class="key-red">🟢 LOW</span>        <span class="comment">→ Nice-to-have; revisit after Phase 2</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">🔗</div>
+          <div class="step-content">
+            <h4>Set Up Task Dependencies</h4>
+            <p>Click on a task → <strong>More Actions → Dependencies → Mark as Dependent On</strong>. Map the critical path for the HRPS project:</p>
+            <ul class="checklist">
+              <li><span class="check-icon check-red">🔗</span>US-007 (XGBoost) depends on US-006 (Feature Engineering) being Done</li>
+              <li><span class="check-icon check-red">🔗</span>US-008 (LSTM) depends on US-004 (Wearable Integration) and US-005 (Data Lake)</li>
+              <li><span class="check-icon check-red">🔗</span>US-011 (Dashboard) depends on US-007, US-008, and US-009 all being Done</li>
+              <li><span class="check-icon check-red">🔗</span>US-012 (Alerts) depends on US-011 (Dashboard) being In Review</li>
+            </ul>
+            <div class="tip-box tip-blue" style="margin-top: 12px">
+              <span class="tip-icon">🗓️</span>
+              <div>Use <strong>Asana Timeline View</strong> (Gantt chart) to visualize all dependencies simultaneously. Go to your project → <em>Timeline</em> tab. Blocked tasks appear with a dependency arrow and warning icon.</div>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">🗓️</div>
+          <div class="step-content">
+            <h4>Sprint Planning in Asana</h4>
+            <p>At the start of each sprint, the Scrum Master moves selected backlog tasks into the <em>"Sprint Active"</em> section. Steps:</p>
+            <ol class="checklist">
+              <li><span class="check-icon check-red">1</span>Sort Backlog section by Priority (Critical first)</li>
+              <li><span class="check-icon check-red">2</span>Drag top items into "Sprint Active" section until velocity target (~40 pts) is reached</li>
+              <li><span class="check-icon check-red">3</span>Set due dates for all Sprint Active tasks matching sprint end date</li>
+              <li><span class="check-icon check-red">4</span>Sync changes to Trello via Power-Up integration (auto or manual)</li>
+              <li><span class="check-icon check-red">5</span>Notify team in Slack via Asana → Slack integration</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ASANA TASKS -->
+<section id="asana-tasks">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-red"></span> Asana Tutorial · Part 3</div>
+    <h2 class="section-title">Creating Detailed Tasks</h2>
+    <p class="section-desc">Every user story in Asana must be fully specified. This is the canonical source that Trello cards reference. Here is a real example from the HRPS project.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number red">6</div>
+        <div>
+          <div class="step-group-title">Task Template — Live Example</div>
+          <div class="step-group-sub">US-007 — XGBoost Readmission Classifier</div>
+        </div>
+      </div>
+
+      <div class="asana-task">
+        <div class="task-top">
+          <div class="task-title">[ML-ENG] US-007 — Train XGBoost 30-Day Readmission Classifier</div>
+          <div class="task-priority">🔴 CRITICAL</div>
+        </div>
+        <div class="task-fields">
+          <div class="task-field"><label>Assignee</label><span>J. Williams + A. Chen</span></div>
+          <div class="task-field"><label>Due Date</label><span>June 11, 2025</span></div>
+          <div class="task-field"><label>Sprint</label><span>Sprint 3</span></div>
+          <div class="task-field"><label>Story Points</label><span>13 pts</span></div>
+          <div class="task-field"><label>Epic</label><span>Epic 2: AI/ML Development</span></div>
+          <div class="task-field"><label>Trello Card</label><span>🔗 trello.com/c/hrps-ml/007</span></div>
+          <div class="task-field"><label>Tags</label><span>#ML-Core #XGBoost #Sprint3</span></div>
+          <div class="task-field"><label>Status</label><span>🔵 In Progress</span></div>
+        </div>
+        <div class="task-story">
+          <label>User Story</label>
+          <p>"As an ML engineer, I want to train an XGBoost classifier for 30-day readmission prediction with cross-validation and hyperparameter tuning so that we achieve AUC >= 0.88 on the clinical test set."</p>
+        </div>
+        <div class="task-ac">
+          <label>Acceptance Criteria</label>
+          <div class="ac-item"><span class="ac-check ac-done">✓</span>Model trained on >= 50,000 patient records from AWS Data Lake</div>
+          <div class="ac-item"><span class="ac-check ac-done">✓</span>5-fold stratified cross-validation implemented and documented</div>
+          <div class="ac-item"><span class="ac-check">○</span>AUC >= 0.88 on held-out test set (currently 0.83 — in progress)</div>
+          <div class="ac-item"><span class="ac-check">○</span>Hyperparameter tuning via Optuna logged to MLflow</div>
+          <div class="ac-item"><span class="ac-check">○</span>SHAP values computed for top 20 predictive features</div>
+          <div class="ac-item"><span class="ac-check">○</span>Demographic bias audit across age, race, gender groups passed</div>
+          <div class="ac-item"><span class="ac-check">○</span>Peer code review approved by 2 senior ML engineers</div>
+        </div>
+      </div>
+
+      <div class="steps-list" style="margin-top: 24px">
+        <div class="step-item">
+          <div class="step-icon red">🔢</div>
+          <div class="step-content">
+            <h4>Adding Custom Fields to Asana Tasks</h4>
+            <p>Go to <strong>Project Settings → Custom Fields → + Add Field</strong>. Create these fields once at the project level — they apply to all tasks automatically:</p>
+            <div class="code-block">
+<span class="key-red">Story Points</span>   <span class="comment">→ Number  (Fibonacci: 1,2,3,5,8,13,21,34)</span>
+<span class="key-red">Sprint</span>         <span class="comment">→ Dropdown (Sprint 1 through Sprint 10)</span>
+<span class="key-red">Epic</span>           <span class="comment">→ Dropdown (Epic 1, 2, 3, 4)</span>
+<span class="key-red">Risk Level</span>     <span class="comment">→ Dropdown (LOW/MEDIUM/HIGH/CRITICAL)</span>
+<span class="key-red">Clinical Flag</span>  <span class="comment">→ Checkbox (requires clinical validation?)</span>
+<span class="key-red">Trello URL</span>    <span class="comment">→ URL field (link to corresponding Trello card)</span>
+<span class="key-red">HIPAA Scope</span>   <span class="comment">→ Checkbox (involves PHI data?)</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">📎</div>
+          <div class="step-content">
+            <h4>Adding Subtasks for Complex Stories</h4>
+            <p>For large stories (8+ points), break work into subtasks. Open a task → <strong>Add Subtask</strong>. Example subtasks for US-007:</p>
+            <div class="code-block">
+<span class="key-red">Subtask 1:</span> <span class="str">Data preprocessing pipeline</span>      <span class="comment">→ 2pts | A. Chen</span>
+<span class="key-red">Subtask 2:</span> <span class="str">Baseline XGBoost model training</span>    <span class="comment">→ 3pts | J. Williams</span>
+<span class="key-red">Subtask 3:</span> <span class="str">Cross-validation framework</span>         <span class="comment">→ 2pts | J. Williams</span>
+<span class="key-red">Subtask 4:</span> <span class="str">Optuna hyperparameter search</span>       <span class="comment">→ 3pts | A. Chen</span>
+<span class="key-red">Subtask 5:</span> <span class="str">MLflow experiment logging</span>          <span class="comment">→ 1pt  | A. Chen</span>
+<span class="key-red">Subtask 6:</span> <span class="str">SHAP computation & visualization</span>   <span class="comment">→ 2pts | J. Williams</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon red">💬</div>
+          <div class="step-content">
+            <h4>Using Task Comments for Updates</h4>
+            <p>The task comment thread is the official communication log for each story. All status updates, questions, decisions, and blockers are posted here — never in Slack or email alone. Use <strong>@mentions</strong> to notify specific people. Example comment format:</p>
+            <div class="code-block">
+<span class="comment">--- Jun 5, 2025 · J. Williams ---</span>
+<span class="str">Update: Baseline XGBoost trained. Current AUC: 0.83 on validation set.
+Hyperparameter tuning running via Optuna — est. 6 hours.
+Blocker: Need clinical data for minority cohort validation (see Asana
+ticket COMP-008 for data access request status).</span>
+<span class="val">@SarahMensah @AhmedKarim</span> <span class="comment">— FYI on progress</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ASANA AUTOMATIONS -->
+<section id="asana-automations">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-red"></span> Asana Tutorial · Part 4</div>
+    <h2 class="section-title">Asana Automations & Rules</h2>
+    <p class="section-desc">Automation rules eliminate manual overhead and enforce your Agile process consistently. Set these up once in each project's Rules settings.</p>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number red">7</div>
+        <div>
+          <div class="step-group-title">Configure Automation Rules</div>
+          <div class="step-group-sub">Go to Project Settings → Rules → + Add Rule for each</div>
+        </div>
+      </div>
+
+      <div class="tip-box tip-red reveal">
+        <span class="tip-icon">⚙️</span>
+        <div><strong>How to Create a Rule:</strong> Project → <em>Settings</em> → <em>Rules</em> → <em>+ Add Rule</em> → Choose a Trigger → Choose an Action → Name and save. Rules run automatically whenever the trigger condition is met.</div>
+      </div>
+
+      <table class="auto-table reveal">
+        <thead>
+          <tr>
+            <th>Rule Name</th>
+            <th>Trigger</th>
+            <th>Action</th>
+            <th>Notifies</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sprint Start Alert</strong></td>
+            <td class="trigger">Task moved to "Sprint Active"</td>
+            <td class="action">Set due date to sprint end · Assign to Trello board · Post Slack message</td>
+            <td class="notify">Dev team channel</td>
+          </tr>
+          <tr>
+            <td><strong>Review Auto-Assign</strong></td>
+            <td class="trigger">Task moved to "In Review"</td>
+            <td class="action">Add clinical reviewer as collaborator · Create "Clinical QA" subtask · Notify QA lead</td>
+            <td class="notify">Clinical Informaticist + QA Lead</td>
+          </tr>
+          <tr>
+            <td><strong>Completion Logger</strong></td>
+            <td class="trigger">Task marked "Complete"</td>
+            <td class="action">Log completion date · Update sprint velocity counter · Sync to Trello Done column</td>
+            <td class="notify">Scrum Master + Product Owner</td>
+          </tr>
+          <tr>
+            <td><strong>Overdue Escalation</strong></td>
+            <td class="trigger">Due date passed, task incomplete</td>
+            <td class="action">Add "At Risk" tag · Send email to assignee · Add to standup agenda report</td>
+            <td class="notify">Assignee + Scrum Master</td>
+          </tr>
+          <tr>
+            <td><strong>Critical Fast-Track</strong></td>
+            <td class="trigger">Priority set to CRITICAL</td>
+            <td class="action">Move to top of Sprint Active · Add red label · Post Slack alert in #hrps-critical</td>
+            <td class="notify">All team members</td>
+          </tr>
+          <tr>
+            <td><strong>HIPAA Compliance Flag</strong></td>
+            <td class="trigger">HIPAA Scope checkbox ticked</td>
+            <td class="action">Add IT Security Officer as collaborator · Create compliance review subtask</td>
+            <td class="notify">IT Security Officer + CIO</td>
+          </tr>
+          <tr>
+            <td><strong>Sprint Wrap-Up</strong></td>
+            <td class="trigger">Every 14 days (sprint end)</td>
+            <td class="action">Generate velocity report · Archive Sprint Active section · Create next sprint section</td>
+            <td class="notify">All stakeholders via email</td>
+          </tr>
+          <tr>
+            <td><strong>Blocked Detection</strong></td>
+            <td class="trigger">No task activity for 48 hours</td>
+            <td class="action">Add "BLOCKED?" tag · Notify Scrum Master · Add to next standup agenda</td>
+            <td class="notify">Scrum Master + Assignee</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INTEGRATION -->
+<section id="integration">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-green"></span> Integration Guide</div>
+    <h2 class="section-title">Connecting Trello & Asana</h2>
+    <p class="section-desc">The two tools sync bidirectionally so changes in one automatically reflect in the other. Here's how to set up and manage the integration.</p>
+
+    <div class="flow-diagram reveal">
+      <div class="kanban-header">🔄 HRPS Tool Integration Architecture</div>
+      <div class="flow-row">
+        <div class="flow-node node-asana">
+          <div class="node-title" style="color:var(--asana-light)">Asana</div>
+          <div class="node-sub">Product Backlog<br>Epics & Stories<br>Sprint Planning<br>Stakeholder Reports</div>
+        </div>
+        <div class="flow-arrow">⟷</div>
+        <div class="flow-node node-sync">
+          <div class="node-title" style="color:var(--accent)">Sync Layer</div>
+          <div class="node-sub">Trello Power-Up<br>+ Zapier Rules<br>+ Webhooks</div>
+        </div>
+        <div class="flow-arrow">⟷</div>
+        <div class="flow-node node-trello">
+          <div class="node-title" style="color:var(--trello-light)">Trello</div>
+          <div class="node-sub">Dev Kanban Board<br>Card Workflow<br>Daily Standup<br>Burndown Charts</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node node-team">
+          <div class="node-title">Team Actions</div>
+          <div class="node-sub">GitHub PRs<br>Slack Alerts<br>Confluence Docs<br>MLflow Runs</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-group reveal">
+      <div class="step-group-header">
+        <div class="step-number green">8</div>
+        <div>
+          <div class="step-group-title">Step-by-Step Integration Setup</div>
+          <div class="step-group-sub">Connect the two platforms in under 15 minutes</div>
+        </div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-icon green">🔌</div>
+          <div class="step-content">
+            <h4>Step 1: Install the Asana Power-Up in Trello</h4>
+            <p>In your Trello HRPS workspace → Any board → <strong>Show Menu → Power-Ups → Search "Asana" → Add</strong>. Click <em>Settings</em> on the Power-Up → <strong>Authorize</strong> with your Asana account. The Power-Up will appear in the board menu.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon green">🗺️</div>
+          <div class="step-content">
+            <h4>Step 2: Map Trello Lists to Asana Sections</h4>
+            <p>In the Power-Up settings, create mappings between list positions:</p>
+            <div class="code-block">
+<span class="comment"># Trello List → Asana Section Mapping</span>
+<span class="key">Trello:</span> <span class="str">Sprint Ready</span>    <span class="comment">→</span>  <span class="key-red">Asana:</span> <span class="str">Sprint Active</span>
+<span class="key">Trello:</span> <span class="str">In Progress</span>    <span class="comment">→</span>  <span class="key-red">Asana:</span> <span class="str">In Progress</span>
+<span class="key">Trello:</span> <span class="str">Code Review</span>    <span class="comment">→</span>  <span class="key-red">Asana:</span> <span class="str">In Review</span>
+<span class="key">Trello:</span> <span class="str">Clinical QA</span>    <span class="comment">→</span>  <span class="key-red">Asana:</span> <span class="str">Clinical Validation</span>
+<span class="key">Trello:</span> <span class="str">Done</span>           <span class="comment">→</span>  <span class="key-red">Asana:</span> <span class="str">Done</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon green">⚡</div>
+          <div class="step-content">
+            <h4>Step 3: Set Up Zapier Automation (Advanced Sync)</h4>
+            <p>For richer two-way sync, use Zapier. Create these 3 Zaps:</p>
+            <div class="code-block">
+<span class="comment"># Zap 1: Asana Task Created → Create Trello Card</span>
+<span class="val">Trigger:</span> <span class="str">New task added to Asana "Sprint Active" section</span>
+<span class="val">Action:</span>  <span class="str">Create card in Trello "Sprint Ready" list</span>
+<span class="val">Data:</span>    <span class="str">Map task name, description, due date, assignee</span>
+
+<span class="comment"># Zap 2: Trello Card → Done → Complete Asana Task</span>
+<span class="val">Trigger:</span> <span class="str">Trello card moved to "Done" list</span>
+<span class="val">Action:</span>  <span class="str">Mark matching Asana task as Complete</span>
+<span class="val">Match:</span>   <span class="str">by card name or Asana task ID in card description</span>
+
+<span class="comment"># Zap 3: Asana Comment → Trello Card Comment</span>
+<span class="val">Trigger:</span> <span class="str">New comment on Asana task (CRITICAL priority only)</span>
+<span class="val">Action:</span>  <span class="str">Add comment to corresponding Trello card</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-icon green">🧪</div>
+          <div class="step-content">
+            <h4>Step 4: Test the Integration</h4>
+            <p>Create a test task in Asana's Sprint Active section with the title <code>[TEST] Integration Check</code>. Within 60 seconds, verify a matching card appears in Trello's Sprint Ready list. Move it to Done in Trello and confirm the Asana task auto-completes. If sync fails, check Power-Up authentication and Zapier Zap history for errors.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SPRINT WORKFLOW -->
+<section id="sprint-workflow">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-green"></span> Combined Workflow</div>
+    <h2 class="section-title">Sprint-by-Sprint Workflow</h2>
+    <p class="section-desc">How Trello and Asana work together through a complete 2-week Scrum sprint cycle in the HRPS project.</p>
+
+    <div class="sprint-timeline reveal">
+      <div class="sprint-item s-red">
+        <div class="sprint-card">
+          <h4>📅 Day 1 — Sprint Planning (4 hours)</h4>
+          <p>Product Owner and Scrum Master meet in Asana. PO presents prioritized backlog. Team pulls items into "Sprint Active" section. Story Points are confirmed. Sprint Goal is written into the Asana Sprint milestone. Scrum Master runs the Trello Power-Up sync to populate Sprint Ready column in Trello.</p>
+          <div class="sprint-meta">
+            <span class="sprint-tag st-asana">Asana: Sprint Setup</span>
+            <span class="sprint-tag st-trello">Trello: Cards Populated</span>
+          </div>
+        </div>
+      </div>
+      <div class="sprint-item s-blue">
+        <div class="sprint-card">
+          <h4>⚡ Days 2–9 — Active Development</h4>
+          <p>Every morning: 15-min standup using Trello board on screen. Each developer announces what they worked on, what they'll do today, and any blockers. Cards are drag-and-dropped in real-time during standup. Blocked cards get the purple "BLOCKED" label. Asana task comments are updated with daily progress notes by assignees.</p>
+          <div class="sprint-meta">
+            <span class="sprint-tag st-trello">Trello: Daily Standups</span>
+            <span class="sprint-tag st-asana">Asana: Progress Logging</span>
+          </div>
+        </div>
+      </div>
+      <div class="sprint-item s-blue">
+        <div class="sprint-card">
+          <h4>🔍 Day 7 — Backlog Refinement (90 min)</h4>
+          <p>Mid-sprint, Scrum Master and PO review the Asana backlog in a refinement session. Stories for the next sprint are discussed, clarified, and estimated. Dependencies are mapped on the Timeline view. New bugs from Trello Operations board are triaged and added to the appropriate sprint. Asana automations auto-notify stakeholders of any changes to CRITICAL items.</p>
+          <div class="sprint-meta">
+            <span class="sprint-tag st-asana">Asana: Next Sprint Prep</span>
+            <span class="sprint-tag st-trello">Trello: Bug Triage</span>
+          </div>
+        </div>
+      </div>
+      <div class="sprint-item s-green">
+        <div class="sprint-card">
+          <h4>🎯 Day 14 Morning — Sprint Review (2 hours)</h4>
+          <p>Team demos completed features to stakeholders using the clinical dashboard. Scrum Master presents the Trello burndown chart showing actual vs. planned velocity. Product Owner reviews each Done card against its acceptance criteria in Asana. Incomplete items are moved back to Backlog in Asana and removed from Trello Sprint Ready. Stakeholder feedback is logged as Asana comments.</p>
+          <div class="sprint-meta">
+            <span class="sprint-tag st-both">Both: Review & Sign-Off</span>
+          </div>
+        </div>
+      </div>
+      <div class="sprint-item s-green">
+        <div class="sprint-card">
+          <h4>🔄 Day 14 Afternoon — Sprint Retrospective (90 min)</h4>
+          <p>Scrum Master creates an anonymous Asana form for "What went well / What to improve / Action items." Results are compiled into a Retro report task in the Scrum Master's Asana project. Action items become Asana tasks assigned to specific owners. Trello board is archived for the completed sprint — cards in Done are moved to a "Sprint N Archive" list. Asana automation triggers the new sprint section setup.</p>
+          <div class="sprint-meta">
+            <span class="sprint-tag st-asana">Asana: Retro Actions</span>
+            <span class="sprint-tag st-trello">Trello: Board Archive</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BEST PRACTICES -->
+<section id="best-practices">
+  <div class="wrapper">
+    <div class="section-label"><span class="dot dot-green"></span> Pro Tips</div>
+    <h2 class="section-title">Best Practices for HRPS</h2>
+    <p class="section-desc">Lessons learned and expert recommendations for running an AI healthcare project with Trello and Asana.</p>
+
+    <div class="bp-grid reveal">
+      <div class="bp-card">
+        <div class="bp-emoji">🚦</div>
+        <div class="bp-title">Enforce WIP Limits Strictly</div>
+        <div class="bp-text">Trello's In Progress column must never exceed 3 cards per developer. When the limit is hit, new work cannot start until existing work moves forward. This is the most common Kanban failure point — enforce it without exceptions, even for "small" tasks.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">🏥</div>
+        <div class="bp-title">Clinical Validation Is Non-Negotiable</div>
+        <div class="bp-text">Every AI-related Trello card must pass through the Clinical QA column before Done. No ML model, data pipeline, or alert feature skips clinical review. Use the Asana "Clinical Flag" custom field to automatically add the clinical informaticist as a collaborator on flagged tasks.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">📊</div>
+        <div class="bp-title">Review Burndown Every Friday</div>
+        <div class="bp-text">Open Trello's Burndown Power-Up every Friday at 3pm. If the burndown line is above the ideal line, call an emergency refinement to de-scope or get help. If it's below, pull the next highest-priority card from the Asana backlog into Sprint Active — never leave velocity on the table.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">🔴</div>
+        <div class="bp-title">Escalate Blockers in 24 Hours</div>
+        <div class="bp-text">Any card that has been In Progress for 24 hours without a commit or comment is a potential blocker. Apply the BLOCKED label immediately and post a comment in both the Trello card and Asana task. The Scrum Master has 24 hours from the label being applied to resolve or escalate the blocker.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">🔐</div>
+        <div class="bp-title">HIPAA-Safe Tool Configuration</div>
+        <div class="bp-text">Never put real patient data in Trello card descriptions or Asana task comments. Use anonymized patient IDs only. Attach data files via secure links to your HIPAA-eligible storage (AWS HealthLake) — not as Trello/Asana attachments. Ensure all team members have signed the BAA before gaining tool access.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">🤖</div>
+        <div class="bp-title">Automate the Boring Stuff</div>
+        <div class="bp-text">Every manual, repetitive action is a failure point. If you find yourself doing the same thing more than twice (e.g., notifying someone when a card moves), build an Asana rule or Zapier Zap. The goal is that developers only touch Trello, while managers and POs only need Asana — the integration handles the rest.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">📝</div>
+        <div class="bp-title">One Source of Truth Per Context</div>
+        <div class="bp-text">Asana is the source of truth for requirements and acceptance criteria. Trello is the source of truth for current work status. GitHub is the source of truth for code. MLflow is the source of truth for model experiments. Never duplicate information — always link between systems instead of copying.</div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-emoji">🎯</div>
+        <div class="bp-title">Keep the Sprint Goal Visible</div>
+        <div class="bp-text">Pin the Sprint Goal as a sticky note at the top of your Trello board and as the description of the Asana Sprint milestone. Every card in the sprint should be traceable to the sprint goal. If a team member can't explain how their current card contributes to the sprint goal, escalate to the Scrum Master immediately.</div>
+      </div>
+    </div>
+
+    <div class="tip-box tip-green reveal" style="margin-top: 40px">
+      <span class="tip-icon">🏁</span>
+      <div><strong>Getting Started Checklist:</strong> Week 1 setup in order — (1) Create Trello workspace & 4 boards, (2) Create Asana portfolio & 5 projects, (3) Configure custom fields in both tools, (4) Install Power-Ups & set up Zapier integration, (5) Import the full HRPS backlog into Asana, (6) Run your first Sprint Planning session, (7) Test the sync with a dummy card. You're operational!</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<footer>
+  <div class="wrapper">
+    <div class="footer-logo">HRPS <span style="color:var(--accent)">·</span> AI Project Tutorial</div>
+    <div class="footer-links">
+      <a class="footer-link" href="#top">↑ Back to Top</a>
+      <a class="footer-link" href="#trello-setup">Trello Guide</a>
+      <a class="footer-link" href="#asana-setup">Asana Guide</a>
+      <a class="footer-link" href="#integration">Integration</a>
+      <a class="footer-link" href="#best-practices">Best Practices</a>
+    </div>
+    <div class="footer-foot">Health Risk Prediction System · Agile Scrum + Kanban · Trello & Asana Tutorial · v1.0 · 2025</div>
+  </div>
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const scrollTop = doc.scrollTop || document.body.scrollTop;
+    const scrollHeight = doc.scrollHeight - doc.clientHeight;
+    const progress = (scrollTop / scrollHeight) * 100;
+    document.getElementById('progress-bar').style.width = progress + '%';
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Smooth active nav highlighting
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop - 120;
+      if (window.scrollY >= sectionTop) current = section.getAttribute('id');
+    });
+    navItems.forEach(item => {
+      item.style.borderBottomColor = 'transparent';
+      item.style.color = '';
+      if (item.getAttribute('href') === '#' + current) {
+        if (item.classList.contains('trello-nav')) {
+          item.style.color = 'var(--trello-light)';
+          item.style.borderBottomColor = 'var(--trello-light)';
+        } else if (item.classList.contains('asana-nav')) {
+          item.style.color = 'var(--asana-light)';
+          item.style.borderBottomColor = 'var(--asana-light)';
+        } else {
+          item.style.color = 'var(--accent)';
+          item.style.borderBottomColor = 'var(--accent)';
+        }
+      }
+    });
+  });
+
+  // Stagger reveal on load for hero elements
+  document.querySelectorAll('.hero > *').forEach((el, i) => {
+    el.style.animationDelay = (i * 0.1) + 's';
+  });
+</script>
+</body>
+</html>
